@@ -24,8 +24,16 @@ jobs:
           unzip -q ./*.zip -d work
           echo "PROJ=$(dirname "$(find work -name settings.gradle.kts | head -1)")" >> $GITHUB_ENV
       - name: Build APK
-        run: cd "$PROJ" && gradle assembleDebug --no-daemon
+        run: |
+          cd "$PROJ"
+          for i in 1 2 3; do
+            gradle assembleDebug --no-daemon && exit 0
+            echo "Attempt $i failed, retrying in 30s"
+            sleep 30
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: AbiOS-debug
           path: work/**/app/build/outputs/apk/debug/app-debug.apk
+          
